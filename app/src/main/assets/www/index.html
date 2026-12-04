@@ -269,25 +269,21 @@
 </main>
 </div>
 <dialog class="modal" id="expenseModal">
-<form id="expenseForm">
+<form id="expenseForm" class="ef">
 <div class="modalhead">
+<div class="ef-head">
 <h2 id="expenseTitle">Ghi chi phí</h2>
+<p>Điền lần lượt từ trên xuống. Ô có dấu * là bắt buộc.</p>
+</div>
 <button class="btn" type="button" data-close-dialog aria-label="Đóng">✕</button>
 </div>
 <div class="modalbody">
 <input type="hidden" id="expenseId">
-<div class="formgrid">
-<div class="field">
-<label>Xe *</label>
-<select id="expenseCar" required>
-</select>
-</div>
-<div class="field">
-<label>Ngày *</label>
-<input id="expenseDate" class="date-picker" type="date" required>
-</div>
-<div class="field">
-<label>Loại chi phí *</label>
+<section class="ef-step" aria-labelledby="efQ1">
+<h3 class="ef-q" id="efQ1"><span class="ef-n">1</span>Bạn chi tiền cho việc gì? *</h3>
+<div class="ef-tiles" id="expenseTypeTiles" role="radiogroup" aria-labelledby="efQ1"></div>
+<div class="field ef-select-fallback">
+<label for="expenseType">Loại chi phí *</label>
 <select id="expenseType">
 <option value="fuel">Đổ xăng</option>
 <option value="charge">Sạc xe</option>
@@ -300,81 +296,114 @@
 <option value="other">Khác</option>
 </select>
 </div>
+</section>
+<section class="ef-step" aria-labelledby="efQ2">
+<h3 class="ef-q" id="efQ2"><span class="ef-n">2</span>Xe nào và ngày nào?</h3>
+<div class="formgrid">
 <div class="field">
-<label>ODO (km) *</label>
-<input id="expenseOdo" type="number" min="0" required>
-<small>Cảnh báo nếu ODO tăng bất thường trên 1.000 km.</small>
-</div>
-<div class="field full">
-<label>Nội dung</label>
-<input id="expenseDesc" placeholder="VD: Thay nhớt động cơ">
+<label for="expenseCar">Xe *</label>
+<select id="expenseCar" required>
+</select>
 </div>
 <div class="field">
-<label>Tổng tiền (đ) *</label>
+<label for="expenseDate">Ngày chi tiền *</label>
+<input id="expenseDate" class="date-picker" type="date" required>
+<small>Có thể chọn ngày đã qua nếu bạn ghi bù.</small>
+</div>
+</div>
+</section>
+<section class="ef-step" aria-labelledby="efQ3">
+<h3 class="ef-q" id="efQ3"><span class="ef-n">3</span>Số tiền và số km trên đồng hồ</h3>
+<div class="formgrid">
+<div class="field">
+<label for="expenseAmount">Số tiền (đồng) *</label>
 <input id="expenseAmount" type="number" min="0" required>
 </div>
+<div class="field">
+<label for="expenseOdo">Số km trên đồng hồ (ODO) *</label>
+<input id="expenseOdo" type="number" min="0" required>
+</div>
+<div class="field full ef-odo-hint" id="expenseOdoHint" aria-live="polite" hidden></div>
+</div>
+</section>
+<section class="ef-step ef-typed" id="expenseTyped" aria-labelledby="efQ4">
+<h3 class="ef-q" id="efQ4"><span class="ef-n">4</span>Thông tin thêm</h3>
+<div class="formgrid">
 <div class="field fuelOnly">
-<label>Đơn giá/lít (đ)</label>
+<label for="fuelPrice">Giá 1 lít (đồng)</label>
 <input id="fuelPrice" type="number" min="0">
 </div>
 <div class="field fuelOnly">
-<label>Số lít</label>
+<label for="fuelLiters">Số lít đã đổ</label>
 <input id="fuelLiters" type="number" min="0" step="0.01">
 </div>
 <div class="field chargeOnly" style="display:none">
-<label>Pin trước khi sạc (%) *</label>
+<label for="batteryFrom">Pin lúc bắt đầu sạc (%) *</label>
 <input id="batteryFrom" type="number" min="0" max="100" step="0.1" placeholder="VD: 20">
 </div>
 <div class="field chargeOnly" style="display:none">
-<label>Pin sau khi sạc (%) *</label>
+<label for="batteryTo">Pin lúc sạc xong (%) *</label>
 <input id="batteryTo" type="number" min="0" max="100" step="0.1" placeholder="VD: 90">
 </div>
 <div class="field full chargeOnly maintenanceHint" style="display:none">
 <small>Nhập mức pin trước và sau khi sạc. Phần trăm sau sạc phải lớn hơn trước sạc.</small>
 </div>
 <div class="field maintenanceOnly" style="display:none">
-<label>Chu kỳ bảo dưỡng (km) *</label>
+<label for="repeatKm">Nhắc bảo dưỡng sau (km) *</label>
 <input id="repeatKm" type="number" min="1" step="1" placeholder="VD: 5000">
 </div>
 <div class="field maintenanceOnly" style="display:none">
-<label>Chu kỳ bảo dưỡng (tháng) *</label>
+<label for="repeatMonths">Nhắc bảo dưỡng sau (tháng) *</label>
 <input id="repeatMonths" type="number" min="1" step="1" placeholder="VD: 6">
 </div>
 <div class="field full maintenanceOnly maintenanceHint" style="display:none">
 <small>Ứng dụng sẽ nhắc khi ODO đạt chu kỳ hoặc đến ngày bảo dưỡng — điều kiện nào đến trước.</small>
 </div>
 <div class="field insuranceOnly" style="display:none">
-<label id="expiryProviderLabel">Đơn vị bảo hiểm</label>
+<label id="expiryProviderLabel" for="insuranceProvider">Đơn vị bảo hiểm</label>
 <input id="insuranceProvider" placeholder="VD: Bảo Việt">
 </div>
 <div class="field insuranceOnly" style="display:none">
-<label id="expiryPolicyLabel">Số giấy chứng nhận</label>
+<label id="expiryPolicyLabel" for="insurancePolicy">Số giấy chứng nhận</label>
 <input id="insurancePolicy" placeholder="Số hợp đồng/chứng nhận">
 </div>
 <div class="field insuranceOnly" style="display:none">
-<label>Ngày hiệu lực *</label>
+<label for="insuranceStart">Ngày hiệu lực *</label>
 <input id="insuranceStart" class="date-picker" type="date">
 </div>
 <div class="field insuranceOnly" style="display:none">
-<label>Ngày hết hạn *</label>
+<label for="insuranceExpiry">Ngày hết hạn *</label>
 <input id="insuranceExpiry" class="date-picker" type="date">
 </div>
 <div class="field full insuranceOnly maintenanceHint" style="display:none">
 <small id="expiryHint">Ứng dụng sẽ cảnh báo trên Tổng quan từ 45 ngày trước ngày hết hạn.</small>
 </div>
+</div>
+</section>
+<section class="ef-step" aria-labelledby="efQ5">
+<h3 class="ef-q" id="efQ5"><span class="ef-n">5</span>Mô tả ngắn (không bắt buộc)</h3>
 <div class="field full">
-<label>Ghi chú</label>
+<label for="expenseDesc">Nội dung</label>
+<input id="expenseDesc" placeholder="VD: Thay nhớt động cơ">
+</div>
+<details class="ef-more" id="expenseMore">
+<summary>Thêm ghi chú hoặc ảnh hóa đơn (không bắt buộc)</summary>
+<div class="formgrid">
+<div class="field full">
+<label for="expenseNote">Ghi chú</label>
 <textarea id="expenseNote" rows="2">
 </textarea>
 </div>
 <div class="field full attachment-field">
-<label>Tệp đính kèm</label>
+<label for="expenseAttachments">Tệp đính kèm</label>
 <input id="expenseAttachments" type="file" multiple>
 <small>Ảnh, PDF, Word, Excel và các tệp thông dụng; tối đa 15 MB mỗi tệp. Tệp được lưu trong thư mục “Sổ xe” trên Google Drive.</small>
 <div id="selectedAttachments" class="attachment-list"></div>
 <div id="existingAttachments" class="attachment-list"></div>
 </div>
 </div>
+</details>
+</section>
 </div>
 <div class="modalfoot">
 <button class="btn" type="button" data-close-dialog>Hủy</button>
@@ -455,10 +484,11 @@
 <div class="language-options"><button class="btn primary" data-language-choice="vi">Tiếng Việt</button><button class="btn" data-language-choice="en">English</button></div>
 </div>
 </dialog>
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 <script src="app.js?v=2.0.27">
 </script>
 <script src="report-v2.js?v=1"></script>
+<script src="expense-form.js?v=1"></script>
 <script src="backup-restore.js"></script>
 <script src="numeric-fields.js?v=1"></script>
 <script src="mobile-ui.js?v=1"></script>
