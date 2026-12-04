@@ -362,7 +362,7 @@ button{cursor:pointer}
 .ef-tile.on{border-color:var(--green2);background:#e9f4ee;box-shadow:0 0 0 3px #d4eadc}
 .ef-tile:focus-visible,.ef-more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ef-ico{font-size:26px;line-height:30px}
-body.ef-ready .ef-select-fallback{display:none}
+.ef-tiles{display:none!important}
 .ef .formgrid{grid-template-columns:1fr}
 .ef .field label{font-size:14px}
 .ef .field input,.ef .field select,.ef .field textarea{min-height:52px;font-size:16px;border-radius:12px;width:100%}

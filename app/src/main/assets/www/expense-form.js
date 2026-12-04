@@ -96,6 +96,10 @@
         text += ` ODO tăng ${km(diff)}, hãy kiểm tra có nhập thừa chữ số không.`;
       }
     }
+    if (select.value === 'batteryRental' && typeof batteryRentalKm === 'function' && Number.isFinite(odo) && odo > 0) {
+      const r = batteryRentalKm({ ...rec, odo });
+      text += r ? ` Đã đi ${km(r.km)} từ kỳ thuê pin trước (ngày ${dateVN(r.prev.date)}).` : ' Chưa có kỳ thuê pin trước để tính số km đã đi.';
+    }
     hint.textContent = text;
     hint.hidden = false;
     hint.classList.toggle('warn', warn);
@@ -106,6 +110,8 @@
     syncTyped();
     renumber();
     $('#expenseDesc').placeholder = EXAMPLES[select.value] || EXAMPLES.other;
+    const odoLabel = document.querySelector('label[for="expenseOdo"]');
+    if (odoLabel) { const t = select.value === 'batteryRental' ? 'ODO cuối kỳ thanh toán (km) *' : 'Số km trên đồng hồ (ODO) *'; odoLabel.textContent = typeof window.tr === 'function' ? window.tr(t) : t; }
     updateOdoHint();
     if (opening) {
       const more = $('#expenseMore');
