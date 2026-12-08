@@ -923,9 +923,46 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
+    private static String driveErrorReason(String response) {
+        try {
+            JSONObject error = new JSONObject(response).optJSONObject("error");
+            if (error == null) return "";
+            JSONArray errors = error.optJSONArray("errors");
+            if (errors != null) for (int i = 0; i < errors.length(); i++) {
+                String reason = errors.getJSONObject(i).optString("reason");
+                if (!reason.isEmpty()) return reason;
+            }
+            JSONArray details = error.optJSONArray("details");
+            if (details != null) for (int i = 0; i < details.length(); i++) {
+                String reason = details.getJSONObject(i).optString("reason");
+                if (!reason.isEmpty()) return reason;
+            }
+        } catch (Exception ignored) { }
+        return "";
+    }
+
     private String driveErrorMessage(int status, String response) {
         if (status == 401) return "Phiên Google đã hết hạn. Hãy nhấn Đồng bộ ngay để kết nối lại.";
-        if (status == 403) return "Google Drive từ chối quyền truy cập. Hãy kiểm tra Drive API và OAuth Android.";
+        String reason = driveErrorReason(response).toLowerCase(java.util.Locale.ROOT);
+        if (reason.equals("storagequotaexceeded") || reason.equals("quotaexceeded")
+                || reason.equals("teamdrivefilelimitexceeded")) {
+            return "Bộ nhớ tài khoản Google đã đầy nên không lưu được lên Drive. "
+                    + "Hãy giải phóng dung lượng (Drive, Gmail, Google Photos và Thùng rác) "
+                    + "rồi nhấn Đồng bộ ngay. Dữ liệu vẫn được lưu trên điện thoại.";
+        }
+        if (status == 429 || reason.contains("ratelimit") || reason.equals("dailylimitexceeded")
+                || reason.equals("rate_limit_exceeded")) {
+            return "Google đang tạm giới hạn số lượt truy cập Drive. "
+                    + "Hãy chờ vài phút rồi nhấn Đồng bộ ngay. Dữ liệu vẫn được lưu trên điện thoại.";
+        }
+        if (reason.equals("accessnotconfigured") || reason.equals("service_disabled")) {
+            return "Google Drive API chưa được bật cho ứng dụng. Hãy bật Drive API trong Google Cloud.";
+        }
+        if (status == 403) {
+            return "Google Drive từ chối quyền truy cập (mã 403"
+                    + (reason.isEmpty() ? "" : ", " + driveErrorReason(response)) + "). "
+                    + "Hãy kiểm tra Drive API và OAuth Android.";
+        }
         if (status >= 500) return "Google Drive đang tạm thời gián đoạn. Dữ liệu vẫn được lưu trên điện thoại.";
         try {
             String message = new JSONObject(response).optJSONObject("error").optString("message");
